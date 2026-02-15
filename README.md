@@ -201,6 +201,56 @@ Actual throughput depends on:
 - MTU and segment size settings
 - FEC configuration
 
+### Protocol Overhead
+
+The tunnel adds minimal overhead to encapsulated packets:
+
+**Total Overhead (IPv4 transport):**
+- **Without FEC**: 60 bytes (4% for large packets)
+- **With FEC**: 64 bytes (4.3% for large packets, plus 50% FEC redundancy)
+
+**Overhead Breakdown:**
+```
+Transport Layer:     28 bytes  (IPv4: 20B, UDP: 8B)
+Tunnel Protocol:     28 bytes  (Header: 4B, Counter: 8B, GCM Tag: 16B)
+Segmentation:         4 bytes  (SegHeader)
+FEC (optional):       4 bytes  (FECHeader)
+                    --------
+Total (no FEC):      60 bytes
+Total (with FEC):    64 bytes
+```
+
+**Maximum Payload Without Segmentation (IPv4):**
+
+| MTU  | FEC Disabled | FEC Enabled |
+|------|--------------|-------------|
+| 1500 | **1440 bytes** | **1436 bytes** |
+| 1492 | **1432 bytes** | **1428 bytes** |
+
+**Configuration Examples:**
+```toml
+# Maximum efficiency for MTU 1500, no FEC
+tun_mtu = 1500
+max_segment_payload = 1440
+
+# Maximum efficiency for MTU 1492 (PPPoE), no FEC
+tun_mtu = 1492
+max_segment_payload = 1432
+
+# Conservative (default, works everywhere)
+tun_mtu = 1500
+max_segment_payload = 1300  # 140-byte safety margin
+```
+
+**Formula:**
+```
+Max Payload = MTU - IPv4(20) - UDP(8) - TunnelHdr(4) - Counter(8) - GCMTag(16) - SegHdr(4) - [FECHdr(4)]
+```
+
+For detailed overhead analysis, bandwidth calculations, and optimization guidelines, see:
+- **[OVERHEAD_QUICK_REFERENCE.md](OVERHEAD_QUICK_REFERENCE.md)** - Quick lookup table
+- **[docs/OVERHEAD_ANALYSIS.md](docs/OVERHEAD_ANALYSIS.md)** - Complete analysis
+
 ## Security Considerations
 
 ### Cryptography
@@ -284,9 +334,15 @@ go-tunnel/
 │   ├── tun/                # TUN device interface
 │   ├── tunnel/             # Client/server orchestrators
 │   └── wire/               # Wire protocol encoding
+├── docs/
+│   ├── ARCHITECTURE.md     # System design and packet flow
+│   ├── TESTING.md          # Test coverage details
+│   └── OVERHEAD_ANALYSIS.md # Protocol overhead analysis
+├── examples/               # Configuration examples
 ├── go.mod
 ├── go.sum
-└── README.md
+├── README.md
+└── OVERHEAD_QUICK_REFERENCE.md  # Quick overhead lookup
 ```
 
 ## License
