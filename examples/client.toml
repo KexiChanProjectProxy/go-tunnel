@@ -1,0 +1,44 @@
+# go-tunnel Client Configuration Example
+
+# Operating mode: "server" or "client"
+mode = "client"
+
+# Server address to connect to (client only)
+# Can be hostname:port or IP:port
+server_addr = "vpn.example.com:4820"
+
+# TUN interface address in CIDR notation
+# This is the local IP address assigned to the TUN interface
+tun_addr = "10.0.0.2/24"
+
+# TUN interface MTU (optional, default: 1500)
+# May want to set lower on mobile/unreliable networks
+tun_mtu = 1400
+
+# Maximum payload size per segment (optional, default: 1300)
+max_segment_payload = 1200
+
+# Forward Error Correction (FEC) settings
+# Higher redundancy for lossy networks
+fec_enabled = true
+fec_data_shards = 5
+fec_parity_shards = 3  # Can recover from up to 3 lost packets
+
+# Keepalive interval (optional, default: 25s)
+keepalive_interval = "30s"
+
+# Rekey interval for cryptographic keys (optional, default: 2h)
+rekey_interval = "1h30m"
+
+# Peer configuration
+# For a client, this represents the server
+[[peers]]
+name = "server"
+# Pre-shared key in hex format (must match server configuration)
+psk = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+# Server's tunnel IP
+tunnel_ip = "10.0.0.1"
+# Route all traffic through the tunnel
+allowed_ips = ["0.0.0.0/0"]
+# Disable keepalive (server initiates)
+keepalive = 0

@@ -1,0 +1,59 @@
+# go-tunnel Server Configuration Example
+
+# Operating mode: "server" or "client"
+mode = "server"
+
+# UDP listen address (server only)
+listen_addr = ":4820"
+
+# TUN interface address in CIDR notation
+# This is the local IP address assigned to the TUN interface
+tun_addr = "10.0.0.1/24"
+
+# TUN interface MTU (optional, default: 1500, max: 65535)
+tun_mtu = 1500
+
+# Maximum payload size per segment (optional, default: 1300)
+# Should be less than UDP MTU to account for headers
+max_segment_payload = 1300
+
+# Forward Error Correction (FEC) settings
+fec_enabled = true
+fec_data_shards = 4    # Number of data shards
+fec_parity_shards = 2  # Number of redundancy shards (can recover from up to 2 lost packets)
+
+# Keepalive interval (optional, default: 25s)
+keepalive_interval = "25s"
+
+# Rekey interval for cryptographic keys (optional, default: 2h)
+rekey_interval = "2h"
+
+# Peer configurations
+# Each peer represents a client that can connect to this server
+[[peers]]
+name = "client1"
+# Pre-shared key in hex format (64 hex chars = 32 bytes)
+psk = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+# Tunnel IP assigned to this peer
+tunnel_ip = "10.0.0.2"
+# IP ranges allowed for this peer (CIDR notation)
+allowed_ips = ["10.0.0.2/32"]
+# Per-peer keepalive in seconds (0 = disabled)
+keepalive = 25
+
+[[peers]]
+name = "client2"
+psk = "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
+tunnel_ip = "10.0.0.3"
+# This peer can route traffic for an entire subnet
+allowed_ips = ["10.0.0.3/32", "192.168.1.0/24"]
+keepalive = 30
+
+[[peers]]
+name = "mobile-client"
+# PSK can also be base64 encoded
+psk = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4v"
+tunnel_ip = "10.0.0.4"
+allowed_ips = ["10.0.0.4/32"]
+# No keepalive for mobile devices (connection on-demand)
+keepalive = 0

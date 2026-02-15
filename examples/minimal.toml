@@ -1,0 +1,13 @@
+# Minimal go-tunnel Server Configuration
+# Demonstrates minimum required fields with all defaults
+
+mode = "server"
+listen_addr = ":4820"
+tun_addr = "10.0.0.1/24"
+
+# At least one peer is required
+[[peers]]
+name = "peer1"
+psk = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+tunnel_ip = "10.0.0.2"
+allowed_ips = ["10.0.0.2/32"]
